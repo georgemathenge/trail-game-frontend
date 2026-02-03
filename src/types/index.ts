@@ -19,8 +19,9 @@ export interface LoginCredentials {
 export interface SignUpCredentials {
   email: string;
   password: string;
-  confirmPassword: string;
-  name: string;
+  // confirmPassword: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface AuthResponse {

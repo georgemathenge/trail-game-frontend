@@ -5,53 +5,17 @@ class AuthService {
   /**
    * Sign in user with email and password
    */
-  async signIn(credentials: LoginCredentials): Promise<AuthResponse> {
-    try {
-      const response = await apiClient.post<AuthResponse>('/auth/signin', credentials);
-      
-      if (response.data?.token) {
-        localStorage.setItem('authToken', response.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-      }
-      
-      return response.data || { success: false, message: 'Sign in failed' };
-    } catch (error) {
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Sign in failed',
-      };
-    }
+    async signIn(credentials: LoginCredentials) {
+    // Note: We don't set localStorage here anymore!
+    // We return the response to the Server Action to handle cookies.
+    return await apiClient.post<AuthResponse>('/auth/login', credentials);
   }
 
   /**
    * Sign up new user
    */
-  async signUp(credentials: SignUpCredentials): Promise<AuthResponse> {
-    try {
-      const { confirmPassword, ...signUpData } = credentials;
-      
-      // Validation
-      if (credentials.password !== confirmPassword) {
-        return {
-          success: false,
-          message: 'Passwords do not match',
-        };
-      }
-
-      const response = await apiClient.post<AuthResponse>('/auth/signup', signUpData);
-      
-      if (response.data?.token) {
-        localStorage.setItem('authToken', response.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-      }
-      
-      return response.data || { success: false, message: 'Sign up failed' };
-    } catch (error) {
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Sign up failed',
-      };
-    }
+   async signUp(data: SignUpCredentials) {
+    return await apiClient.post<AuthResponse>('/auth/register', data);
   }
 
   /**

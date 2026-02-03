@@ -11,10 +11,22 @@ class ApiClient {
   /**
    * Get authorization header
    */
-  private getAuthHeader(): Record<string, string> {
-    if (typeof window === 'undefined') return {};
-    
-    const token = localStorage.getItem('authToken');
+   private async getAuthHeader(): Promise<Record<string, string>> {
+    let token: string | undefined;
+
+    if (typeof window === 'undefined') {
+      // SERVER SIDE: Use next/headers
+      const { cookies } = await import('next/headers');
+      const cookieStore = await cookies();
+      token = cookieStore.get('auth_token')?.value;
+    } else {
+      // CLIENT SIDE: Get from cookies (not localStorage)
+      token = document.cookie
+        .split('; ')
+        .find((row) => row.startsWith('auth_token='))
+        ?.split('=')[1];
+    }
+
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
@@ -28,7 +40,7 @@ class ApiClient {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          ...this.getAuthHeader(),
+          ...await this.getAuthHeader(),
         },
       });
 
@@ -50,7 +62,8 @@ class ApiClient {
       const body = data instanceof FormData ? data : JSON.stringify(data);
       
       const headers: Record<string, string> = {
-        ...this.getAuthHeader(),
+        ...await this.getAuthHeader(),
+
       };
 
       // Don't set Content-Type for FormData
@@ -82,7 +95,7 @@ class ApiClient {
       const body = data instanceof FormData ? data : JSON.stringify(data);
 
       const headers: Record<string, string> = {
-        ...this.getAuthHeader(),
+        ...await this.getAuthHeader(),
       };
 
       if (!(data instanceof FormData)) {
@@ -114,7 +127,7 @@ class ApiClient {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          ...this.getAuthHeader(),
+          ...await this.getAuthHeader(),
         },
       });
 

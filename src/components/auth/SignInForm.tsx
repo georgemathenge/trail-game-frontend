@@ -1,15 +1,18 @@
 "use client";
+import { loginAction } from "@/app/(auth)/signin/actions";
 import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useActionState, useState } from "react";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
+    const [state, formAction, isPending] = useActionState(loginAction, null);
+  
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
       <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
@@ -27,6 +30,10 @@ export default function SignInForm() {
             <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
               Sign In
             </h1>
+            <div className="text-sm" >  
+               {state?.error && (
+        <p className="p-3 mb-4 text-sm text-red-500 bg-red-50 rounded-lg">{state.error}</p>
+      )}</div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Enter your email and password to sign in!
             </p>
@@ -84,13 +91,13 @@ export default function SignInForm() {
                 </span>
               </div>
             </div>
-            <form>
+            <form method="post" action={formAction}>
               <div className="space-y-6">
                 <div>
                   <Label>
                     Email <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <Input placeholder="info@gmail.com" type="email" />
+                  <Input placeholder="info@gmail.com" type="email" name="email" />
                 </div>
                 <div>
                   <Label>
@@ -100,6 +107,8 @@ export default function SignInForm() {
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="Enter your password"
+
+                      name="password"
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
@@ -128,8 +137,9 @@ export default function SignInForm() {
                   </Link>
                 </div>
                 <div>
-                  <Button className="w-full" size="sm">
-                    Sign in
+           
+                  <Button disabled={isPending} className="w-full" size="sm">
+                  {isPending ? "Signing in..." : "Sign In"}
                   </Button>
                 </div>
               </div>

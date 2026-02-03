@@ -1,14 +1,17 @@
 "use client";
+import { registerAction } from "@/app/(auth)/signup/actions";
 import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useActionState, useState } from "react";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
+      const [state, formAction, isPending] = useActionState(registerAction, null);
+  
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full overflow-y-auto no-scrollbar">
       <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
@@ -26,6 +29,10 @@ export default function SignUpForm() {
             <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
               Sign Up
             </h1>
+               <div className="text-sm" >  
+               {state?.error && (
+        <p className="p-3 mb-4 text-sm text-red-500 bg-red-50 rounded-lg">{state.error}</p>
+      )}</div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Enter your email and password to sign up!
             </p>
@@ -83,7 +90,7 @@ export default function SignUpForm() {
                 </span>
               </div>
             </div>
-            <form>
+            <form method="post" action={formAction}>
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {/* <!-- First Name --> */}
@@ -94,7 +101,7 @@ export default function SignUpForm() {
                     <Input
                       type="text"
                       id="fname"
-                      name="fname"
+                      name="first_name"
                       placeholder="Enter your first name"
                     />
                   </div>
@@ -106,7 +113,7 @@ export default function SignUpForm() {
                     <Input
                       type="text"
                       id="lname"
-                      name="lname"
+                      name="last_name"
                       placeholder="Enter your last name"
                     />
                   </div>
@@ -132,6 +139,7 @@ export default function SignUpForm() {
                     <Input
                       placeholder="Enter your password"
                       type={showPassword ? "text" : "password"}
+                      name="password"
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
@@ -166,7 +174,7 @@ export default function SignUpForm() {
                 {/* <!-- Button --> */}
                 <div>
                   <button className="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600">
-                    Sign Up
+                  {isPending ? "Signing Up..." : "Sign Up"}
                   </button>
                 </div>
               </div>
