@@ -3,7 +3,7 @@
  */
 
 // API Configuration
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.100.20:3002';
 export const API_TIMEOUT = 30000; // 30 seconds
 
 // Authentication
